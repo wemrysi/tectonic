@@ -89,5 +89,5 @@ object StreamParser {
   def foldable[F[_]: Sync, G[_]: Foldable, A](
       parserF: F[BaseParser[F, G[A]]]): Pipe[F, Byte, A] =
     apply(parserF)(ga =>
-      Chunk.indexedSeq((ga.foldLeft(new mutable.ArrayBuffer[A])(_ += _)).toIndexedSeq))
+      Chunk.from((ga.foldLeft(new mutable.ArrayBuffer[A])(_ += _)).toIndexedSeq))
 }
