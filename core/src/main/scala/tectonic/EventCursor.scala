@@ -164,8 +164,21 @@ final class EventCursor private (
    * but they will all be control/meta events like `FinishRow` or `EndBatch`.
    */
   def batchEmpty: Boolean = {
-    val t = currentTag()
-    (t == EndBatch) || ((t == FinishRow) && (!hasNext() || (peekTag() == EndBatch)))
+    val cursor = tagCursor
+    val subShiftCursor = tagSubShiftCursor
+
+    var tag = currentTag()
+    var continue = tag == FinishRow
+
+    while (continue && hasNext()) {
+      tag = nextTag()
+      continue = tag == FinishRow
+    }
+
+    tagCursor = cursor
+    tagSubShiftCursor = subShiftCursor
+
+    tag == EndBatch
   }
 
   /**
@@ -276,16 +289,6 @@ final class EventCursor private (
     intsCursor += 1
     back
   }
-
-  /**
-   * Returns the next tag without advancing the cursor.
-   */
-  private[this] final def peekTag(): Int =
-    if (tagSubShiftCursor == 60) {
-      (tagBuffer(tagCursor + 1) & 0xf).toInt
-    } else {
-      ((tagBuffer(tagCursor) >>> (tagSubShiftCursor + 4)) & 0xf).toInt
-    }
 
   def reset(): Unit = {
     tagCursor = tagCursorBatchStart
