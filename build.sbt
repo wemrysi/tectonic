@@ -9,8 +9,8 @@ ThisBuild / homepage := Some(url("https://github.com/precog/tectonic"))
 ThisBuild / scmInfo := Some(
   ScmInfo(url("https://github.com/precog/tectonic"), "scm:git@github.com:precog/tectonic.git"))
 
-val CatsEffectVersion = "3.4.7"
-val Fs2Version = "3.6.1"
+val CatsEffectVersion = "3.5.4"
+val Fs2Version = "3.10.1"
 val JawnFs2Version = "2.4.0"
 val ScalacheckVersion = "1.17.0"
 val Specs2Version = "4.20.2"
