@@ -33,17 +33,20 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Java (temurin@17)
         if: matrix.java == 'temurin@17'
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
           cache: sbt
+
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
 
       - name: Common sbt setup
         if: env.ENCRYPTION_PASSWORD != null
@@ -56,12 +59,12 @@ jobs:
       - name: Get current version
         id: current_version
         if: github.event_name == 'pull_request'
-        run: echo 'CURRENT_VERSION='$(cat version.sbt | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
+        run: echo 'CURRENT_VERSION='$(cat version.sbt | tail -n 1 | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
 
       - name: Get version on target
         id: target_version
         if: github.event_name == 'pull_request'
-        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
+        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | tail -n 1 | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
 
       - name: Compare versions
         id: compare_versions
@@ -139,7 +142,7 @@ jobs:
         run: tar cf targets.tar test/target benchmarks/target fs2/target target harness/target core/target project/target
 
       - name: Upload target directories
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: target-${{ matrix.os }}-${{ matrix.scala }}-${{ matrix.java }}
           path: targets.tar
@@ -156,20 +159,23 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Java (temurin@17)
         if: matrix.java == 'temurin@17'
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
           cache: sbt
 
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
       - name: Download target directories (2.13.11)
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: target-${{ matrix.os }}-2.13.11-${{ matrix.java }}
 
@@ -196,7 +202,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         scala: [2.13.10]
-        java: [temurin@8]
+        java: [zulu@8]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (fast)
@@ -211,12 +217,12 @@ jobs:
       - name: Get current version
         id: current_version
         if: github.event_name == 'pull_request'
-        run: echo 'CURRENT_VERSION='$(cat version.sbt | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
+        run: echo 'CURRENT_VERSION='$(cat version.sbt | tail -n 1 | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
 
       - name: Get version on target
         id: target_version
         if: github.event_name == 'pull_request'
-        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
+        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | tail -n 1 | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
 
       - name: Compare versions
         id: compare_versions
@@ -284,7 +290,10 @@ jobs:
       - name: Modify version
         id: modify_version
         if: fromJson(steps.compare_versions.outputs.result).nextVersion != ''
-        run: 'echo ''ThisBuild / version := "${{fromJson(steps.compare_versions.outputs.result).nextVersion}}"'' > version.sbt'
+        run: |
+          printf '// Last bumped by PR ${{github.event.pull_request.number}}
+          ThisBuild / version := "${{fromJson(steps.compare_versions.outputs.result).nextVersion}}"
+          ' > version.sbt
 
       - name: Commit changes
         if: fromJson(steps.compare_versions.outputs.result).nextVersion != ''
@@ -296,13 +305,13 @@ jobs:
 
   auto-merge:
     name: Auto Merge
-    needs: [build]
+    needs: [build, bump_version]
     if: 'github.event_name == ''pull_request'' && contains(github.head_ref, ''version-bump'') && contains(github.event.pull_request.labels.*.name, ''version: revision'') && github.event.pull_request.user.login == ''precog-bot'''
     strategy:
       matrix:
         os: [ubuntu-latest]
         scala: [2.13.10]
-        java: [temurin@8]
+        java: [zulu@8]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Merge
@@ -324,7 +333,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         scala: [2.13.10]
-        java: [temurin@8]
+        java: [zulu@8]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check PR labels
