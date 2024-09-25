@@ -59,12 +59,12 @@ jobs:
       - name: Get current version
         id: current_version
         if: github.event_name == 'pull_request'
-        run: echo 'CURRENT_VERSION='$(cat version.sbt | tail -n 1 | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
+        run: echo 'CURRENT_VERSION='$(cat version.sbt | grep version | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
 
       - name: Get version on target
         id: target_version
         if: github.event_name == 'pull_request'
-        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | tail -n 1 | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
+        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | grep version | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
 
       - name: Compare versions
         id: compare_versions
@@ -217,12 +217,12 @@ jobs:
       - name: Get current version
         id: current_version
         if: github.event_name == 'pull_request'
-        run: echo 'CURRENT_VERSION='$(cat version.sbt | tail -n 1 | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
+        run: echo 'CURRENT_VERSION='$(cat version.sbt | grep version | awk '{ gsub(/"/, "", $5); print $5 }') >> $GITHUB_OUTPUT
 
       - name: Get version on target
         id: target_version
         if: github.event_name == 'pull_request'
-        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | tail -n 1 | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
+        run: 'echo ''TARGET_VERSION=''$(git show origin/${{github.event.pull_request.base.ref}}:version.sbt | grep version | awk ''{ gsub(/"/, "", $5); print $5 }'') >> $GITHUB_OUTPUT'
 
       - name: Compare versions
         id: compare_versions
@@ -297,7 +297,7 @@ jobs:
 
       - name: Commit changes
         if: fromJson(steps.compare_versions.outputs.result).nextVersion != ''
-        uses: stefanzweifel/git-auto-commit-action@v4
+        uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: 'Version bump: ${{fromJson(steps.compare_versions.outputs.result).nextVersion}}'
           commit_user_name: precog-bot
