@@ -1,2 +1,2 @@
-// Last bumped by PR 233
-ThisBuild / version := "19.2.0"
+// Last bumped by PR 234
+ThisBuild / version := "19.3.0"
