@@ -942,7 +942,7 @@ final class Parser[F[_], A] private (
     fallback == null && offset == 64
 
   @inline
-  private[this] final def pushEnclosureRing(ring: Long, offset: Int, enc: Boolean): Long = 
+  private[this] final def pushEnclosureRing(ring: Long, offset: Int, enc: Boolean): Long =
     if (enc)
       ring | (1L << (offset + 1))
     else
