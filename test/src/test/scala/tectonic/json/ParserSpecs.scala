@@ -24,7 +24,7 @@ import scala.util.Right
 
 import cats.effect.IO
 import cats.effect.unsafe.implicits.global
-import cats.implicits._
+import cats.syntax.all._
 import org.specs2.mutable.Specification
 import tectonic.test.Event
 import tectonic.test.ReifiedTerminalPlate
@@ -569,5 +569,14 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
         ParseResult.Complete(List(Unnest, FinishRow))
       )
     }
+  }
+
+  "qlik smoke test" in {
+    (
+      IO(scala.io.Source.fromFile("/home/emrys/Downloads/area_pretty.json", "UTF-8")),
+      Parser[IO, Unit](IO.pure(NullPlate), Parser.ValueStream)
+    ).flatMapN { (src, parser) =>
+      IO.blocking(src.getLines().toList.mkString("\n")).flatMap(parser.absorb) >> parser.finish
+    }.unsafeRunSync() must be equalTo(ParseResult.Complete(()))
   }
 }

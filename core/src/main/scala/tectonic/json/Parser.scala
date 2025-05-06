@@ -171,15 +171,15 @@ final class Parser[F[_], A] private (
     arr
   }
 
-  // private def debugData(s: String) =
-  //   println(s"$s pos $pos state $state curr $curr offset $offset data ${data.toList.take(len).map(_.toChar)}")
+  private def debugData(s: String) =
+    println(s"$s state $state curr $curr offset $offset")
 
   protected[this] def churn(): ParseResult[A] = {
 
     // we rely on exceptions to tell us when we run out of data
     try {
       while (true) {
-        // debugData("loop")
+        debugData("loop")
         if (state < 0) {
           (at(offset): @switch) match {
             case '\n' =>
