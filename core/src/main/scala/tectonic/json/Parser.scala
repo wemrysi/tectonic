@@ -694,6 +694,8 @@ final class Parser[F[_], A] private (
     val i = reset(j)
     checkpoint(state, i, ring, offset, fallback)
 
+    // println(s"state=$state, j=$j, ring=$ring, offset=$offset, fallback=$fallback")
+
     val c = at(i)
 
     if (c == '\n') {
@@ -708,7 +710,7 @@ final class Parser[F[_], A] private (
         var ring2 = ring
         var fallback2 = fallback
 
-        if (checkPushEnclosure(fallback)) {
+        if (checkPushEnclosure(offset)) {
           offset2 = offset + 1
           ring2 = pushEnclosureRing(ring, offset, false)
         } else {
@@ -721,7 +723,7 @@ final class Parser[F[_], A] private (
         var ring2 = ring
         var fallback2 = fallback
 
-        if (checkPushEnclosure(fallback)) {
+        if (checkPushEnclosure(offset)) {
           offset2 = offset + 1
           ring2 = pushEnclosureRing(ring, offset, true)
         } else {
@@ -938,20 +940,22 @@ final class Parser[F[_], A] private (
   }
 
   @inline
-  private[this] final def checkPushEnclosure(fallback: BList): Boolean =
-    fallback == null
+  private[this] final def checkPushEnclosure(offset: Int): Boolean =
+    offset < 63
 
   @inline
-  private[this] final def pushEnclosureRing(ring: Long, offset: Int, enc: Boolean): Long = {
+  private[this] final def pushEnclosureRing(ring: Long, offset: Int, enc: Boolean): Long =
     if (enc)
       ring | (1L << (offset + 1))
     else
       ring & ~(1L << (offset + 1))
-  }
 
   @inline
   private[this] final def pushEnclosureFallback(fallback: BList, enc: Boolean): BList =
-    enc :: fallback
+    if (fallback == null)
+      BList.Last(enc)
+    else
+      enc :: fallback
 
   @inline
   private[this] final def checkPopEnclosure(fallback: BList): Boolean =

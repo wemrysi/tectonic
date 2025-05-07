@@ -271,6 +271,35 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
       calls.toList mustEqual List(false, false, true)
     }
 
+    "handle deeply nested heterogeneous structures" >> {
+      "[[[...[{\"hello\": 1}]...]]]" >> {
+        val pre = "[".repeat(1000)
+        val post = "]".repeat(1000)
+        val in = s"$pre{\"hello\": 1}$post"
+
+        in must parseRowAs(
+          Vector
+            .fill(1000)(NestArr)
+            .appended(NestMap("hello"))
+            .appended(Num("1", -1, -1)) ++ Vector.fill(1001)(Unnest): _*
+        )
+      }
+
+      "[{\"foo\":[...[{\"hello\": 1}]...]}]" >> {
+        val pre = "[{\"foo\":".repeat(500)
+        val post = "}]".repeat(500)
+        val in = s"$pre{\"hello\": 1}$post"
+
+        in must parseRowAs(
+          Vector
+            .fill(500)(Vector(NestArr, NestMap("foo")))
+            .flatten
+            .appended(NestMap("hello"))
+            .appended(Num("1", -1, -1)) ++ Vector.fill(1001)(Unnest): _*
+        )
+      }
+    }
+
     "handle arbitrarily nested arrays" >> {
       "1" >> {
         "[[1]]" must parseRowAs(NestArr, NestArr, Num("1", -1, -1), Unnest, Unnest)
