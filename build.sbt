@@ -1,6 +1,6 @@
 import scala.collection.Seq
 
-ThisBuild / scalaVersion := "2.13.11"
+ThisBuild / scalaVersion := "2.13.16"
 
 ThisBuild / githubRepository := "tectonic"
 
@@ -9,11 +9,16 @@ ThisBuild / homepage := Some(url("https://github.com/precog/tectonic"))
 ThisBuild / scmInfo := Some(
   ScmInfo(url("https://github.com/precog/tectonic"), "scm:git@github.com:precog/tectonic.git"))
 
-val CatsEffectVersion = "3.5.4"
-val Fs2Version = "3.10.1"
+val CatsEffectVersion = "3.6.3"
+val Fs2Version = "3.12.2"
 val JawnFs2Version = "2.4.0"
-val ScalacheckVersion = "1.17.0"
-val Specs2Version = "4.20.2"
+val ScalacheckVersion = "1.19.0"
+val Specs2Version = "4.22.0"
+
+lazy val commonSettings = Seq(
+  // This project uses lots of side-effecting functions for performance reasons
+  scalacOptions += "-Wconf:cat=other-pure-statement:silent"
+)
 
 // Include to also publish a project's tests
 lazy val publishTestsSettings = Seq(Test / packageBin / publishArtifact := true)
@@ -28,6 +33,7 @@ lazy val core = project
   .in(file("core"))
   .settings(name := "tectonic")
   .settings(libraryDependencies += "org.typelevel" %% "cats-effect" % CatsEffectVersion)
+  .settings(commonSettings)
   .enablePlugins(AutomateHeaderPlugin)
 
 lazy val fs2 = project
@@ -35,6 +41,7 @@ lazy val fs2 = project
   .dependsOn(core, test % "test->test")
   .settings(name := "tectonic-fs2")
   .settings(libraryDependencies += "co.fs2" %% "fs2-core" % Fs2Version)
+  .settings(commonSettings)
   .enablePlugins(AutomateHeaderPlugin)
 
 lazy val harness = project
@@ -56,6 +63,7 @@ lazy val test = project
       "org.specs2" %% "specs2-scalacheck" % Specs2Version % Test
     )
   )
+  .settings(commonSettings)
   .enablePlugins(AutomateHeaderPlugin)
 
 lazy val benchmarks = project
