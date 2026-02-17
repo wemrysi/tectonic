@@ -17,18 +17,18 @@
 package tectonic
 
 object NullPlate extends Plate[Unit] {
-  def arr() = Signal.Continue
-  def finishBatch(terminal: Boolean) = ()
-  def finishRow() = ()
-  def fls() = Signal.Continue
-  def map() = Signal.Continue
-  def nestArr() = Signal.Continue
-  def nestMap(pathComponent: CharSequence) = Signal.Continue
-  def nestMeta(pathComponent: CharSequence) = Signal.Continue
-  def nul() = Signal.Continue
-  def num(s: CharSequence, decIdx: Int, expIdx: Int) = Signal.Continue
-  def skipped(bytes: Int) = ()
-  def str(s: CharSequence) = Signal.Continue
-  def tru() = Signal.Continue
-  def unnest() = Signal.Continue
+  def arr(): Signal = Signal.Continue
+  def finishBatch(terminal: Boolean): Unit = ()
+  def finishRow(): Unit = ()
+  def fls(): Signal = Signal.Continue
+  def map(): Signal = Signal.Continue
+  def nestArr(): Signal = Signal.Continue
+  def nestMap(pathComponent: CharSequence): Signal = Signal.Continue
+  def nestMeta(pathComponent: CharSequence): Signal = Signal.Continue
+  def nul(): Signal = Signal.Continue
+  def num(s: CharSequence, decIdx: Int, expIdx: Int): Signal = Signal.Continue
+  def skipped(bytes: Int): Unit = ()
+  def str(s: CharSequence): Signal = Signal.Continue
+  def tru(): Signal = Signal.Continue
+  def unnest(): Signal = Signal.Continue
 }

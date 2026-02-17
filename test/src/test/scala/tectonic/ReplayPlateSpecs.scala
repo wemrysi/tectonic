@@ -331,7 +331,7 @@ class ReplayPlateSpecs extends Specification with ScalaCheck {
 
       val sink = new Plate[Unit] {
 
-        def nul() = {
+        def nul(): Signal = {
           counter += 1
           Signal.Continue
         }

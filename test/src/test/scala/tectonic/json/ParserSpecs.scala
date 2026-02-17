@@ -278,10 +278,10 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
         val in = s"$pre{\"hello\": 1}$post"
 
         in must parseRowAs(
-          Vector
+          (Vector
             .fill(1000)(NestArr)
             .appended(NestMap("hello"))
-            .appended(Num("1", -1, -1)) ++ Vector.fill(1001)(Unnest)*
+            .appended(Num("1", -1, -1)) ++ Vector.fill(1001)(Unnest))*
         )
       }
 

@@ -82,7 +82,7 @@ object ParseResult extends LowPriorityInstances {
 
   implicit def monoid[A: Monoid]: Monoid[ParseResult[A]] =
     new ParseResultSemigroup[A] with Monoid[ParseResult[A]] {
-      def empty = Complete(Monoid[A].empty)
+      def empty: ParseResult[A] = Complete(Monoid[A].empty)
     }
 
   implicit val instances: MonadError[ParseResult, ParseException] & Foldable[ParseResult] =

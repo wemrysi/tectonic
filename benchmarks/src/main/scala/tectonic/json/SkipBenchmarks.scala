@@ -52,7 +52,7 @@ class SkipBenchmarks {
   import FacadeTuningParams._
 
   @Param(Array("true", "false"))
-  var enableSkips: Boolean = scala.compiletime.uninitialized
+  var enableSkips: Boolean = false
 
   // includes the cost of file IO; not sure if that's a good thing?
   @Benchmark

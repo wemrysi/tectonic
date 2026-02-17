@@ -56,7 +56,7 @@ class ParserBenchmarks {
   // params
 
   @Param(Array("tectonic", "jawn"))
-  var framework: String = scala.compiletime.uninitialized
+  var framework: String = null
 
   @Param(
     Array(
@@ -70,7 +70,7 @@ class ParserBenchmarks {
       "qux2 (not wrapped)",
       "ugh10k (wrapped)"
     ))
-  var input: String = scala.compiletime.uninitialized
+  var input: String = null
 
   // benchmarks
 

@@ -51,7 +51,7 @@ class ParserBenchmarks {
   // params
 
   @Param(Array("tectonic" /*, "jackson"*/ ))
-  var framework: String = scala.compiletime.uninitialized
+  var framework: String = null
 
   // benchmarks
 

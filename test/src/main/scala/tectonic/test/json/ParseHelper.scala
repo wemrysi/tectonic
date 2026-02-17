@@ -33,7 +33,7 @@ trait ParseHelper {
   import MatchersImplicits._
 
   def parseRowAs[A: Absorbable](expected: Event*)(implicit runtime: IORuntime): Matcher[A] =
-    parseAs(expected :+ Event.FinishRow*)
+    parseAs((expected :+ Event.FinishRow)*)
 
   def parseAs[A: Absorbable](expected: Event*)(implicit runtime: IORuntime): Matcher[A] =
     parseAsWithPlate(expected*)(p => p)
