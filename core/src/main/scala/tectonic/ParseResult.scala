@@ -85,7 +85,7 @@ object ParseResult extends LowPriorityInstances {
       def empty = Complete(Monoid[A].empty)
     }
 
-  implicit val instances: MonadError[ParseResult, ParseException] with Foldable[ParseResult] =
+  implicit val instances: MonadError[ParseResult, ParseException] & Foldable[ParseResult] =
     new MonadError[ParseResult, ParseException] with Foldable[ParseResult] {
 
       def pure[A](a: A): ParseResult[A] = Complete(a)

@@ -24,34 +24,34 @@ import cats.effect.Sync
 final class ReplayPlate private (retainSkips: Boolean) extends Plate[Option[EventCursor]] {
 
   // everything fits into a word
-  private[this] final val Nul = EventCursor.Nul
-  private[this] final val Fls = EventCursor.Fls
-  private[this] final val Tru = EventCursor.Tru
-  private[this] final val Map = EventCursor.Map
-  private[this] final val Arr = EventCursor.Arr
-  private[this] final val Num = EventCursor.Num
-  private[this] final val Str = EventCursor.Str
-  private[this] final val NestMap = EventCursor.NestMap
-  private[this] final val NestArr = EventCursor.NestArr
-  private[this] final val NestMeta = EventCursor.NestMeta
-  private[this] final val Unnest = EventCursor.Unnest
-  private[this] final val FinishRow = EventCursor.FinishRow
-  private[this] final val Skipped = EventCursor.Skipped
-  private[this] final val EndBatch = EventCursor.EndBatch
+  private final val Nul = EventCursor.Nul
+  private final val Fls = EventCursor.Fls
+  private final val Tru = EventCursor.Tru
+  private final val Map = EventCursor.Map
+  private final val Arr = EventCursor.Arr
+  private final val Num = EventCursor.Num
+  private final val Str = EventCursor.Str
+  private final val NestMap = EventCursor.NestMap
+  private final val NestArr = EventCursor.NestArr
+  private final val NestMeta = EventCursor.NestMeta
+  private final val Unnest = EventCursor.Unnest
+  private final val FinishRow = EventCursor.FinishRow
+  private final val Skipped = EventCursor.Skipped
+  private final val EndBatch = EventCursor.EndBatch
 
-  private[this] final val Continue = Signal.Continue
+  private final val Continue = Signal.Continue
 
-  private[this] var tagBuffer = new Array[Long](ReplayPlate.DefaultBufferSize)
-  private[this] var tagPointer = 0
-  private[this] var tagSubShift = 0
+  private var tagBuffer = new Array[Long](ReplayPlate.DefaultBufferSize)
+  private var tagPointer = 0
+  private var tagSubShift = 0
 
-  private[this] var strsBuffer = new Array[CharSequence](ReplayPlate.DefaultBufferSize / 2)
-  private[this] var strsPointer = 0
+  private var strsBuffer = new Array[CharSequence](ReplayPlate.DefaultBufferSize / 2)
+  private var strsPointer = 0
 
-  private[this] var intsBuffer = new Array[Int](ReplayPlate.DefaultBufferSize / 16)
-  private[this] var intsPointer = 0
+  private var intsBuffer = new Array[Int](ReplayPlate.DefaultBufferSize / 16)
+  private var intsPointer = 0
 
-  private[this] var bufferedStrsSize = 0L
+  private var bufferedStrsSize = 0L
 
   final def nul(): Signal = {
     appendTag(Nul)
@@ -156,7 +156,7 @@ final class ReplayPlate private (retainSkips: Boolean) extends Plate[Option[Even
 
   ////
 
-  private[this] final def appendTag(tag: Int): Unit = {
+  private final def appendTag(tag: Int): Unit = {
     checkTags()
     tagBuffer(tagPointer) |= tag.toLong << tagSubShift
 
@@ -168,7 +168,7 @@ final class ReplayPlate private (retainSkips: Boolean) extends Plate[Option[Even
     }
   }
 
-  private[this] final def checkTags(): Unit = {
+  private final def checkTags(): Unit = {
     if (tagSubShift == 0 && tagPointer >= tagBuffer.length) {
       val tagBuffer2 = new Array[Long](nextBufferSize(tagBuffer.length))
       System.arraycopy(tagBuffer, 0, tagBuffer2, 0, tagBuffer.length)
@@ -176,17 +176,17 @@ final class ReplayPlate private (retainSkips: Boolean) extends Plate[Option[Even
     }
   }
 
-  private[this] final def appendStr(cs: CharSequence): Unit = {
+  private final def appendStr(cs: CharSequence): Unit = {
     checkStrs()
     recordStrSize(cs)
     strsBuffer(strsPointer) = cs
     strsPointer += 1
   }
 
-  private[this] final def recordStrSize(cs: CharSequence): Unit =
+  private final def recordStrSize(cs: CharSequence): Unit =
     bufferedStrsSize += cs.length
 
-  private[this] final def checkStrs(): Unit = {
+  private final def checkStrs(): Unit = {
     if (strsPointer >= strsBuffer.length) {
       val strsBuffer2 = new Array[CharSequence](nextBufferSize(strsBuffer.length))
       System.arraycopy(strsBuffer, 0, strsBuffer2, 0, strsBuffer.length)
@@ -194,13 +194,13 @@ final class ReplayPlate private (retainSkips: Boolean) extends Plate[Option[Even
     }
   }
 
-  private[this] final def appendInt(i: Int): Unit = {
+  private final def appendInt(i: Int): Unit = {
     checkInts()
     intsBuffer(intsPointer) = i
     intsPointer += 1
   }
 
-  private[this] final def checkInts(): Unit = {
+  private final def checkInts(): Unit = {
     if (intsPointer >= intsBuffer.length) {
       val intsBuffer2 = new Array[Int](nextBufferSize(intsBuffer.length))
       System.arraycopy(intsBuffer, 0, intsBuffer2, 0, intsBuffer.length)
@@ -208,7 +208,7 @@ final class ReplayPlate private (retainSkips: Boolean) extends Plate[Option[Even
     }
   }
 
-  private[this] final def nextBufferSize(current: Int): Int =
+  private final def nextBufferSize(current: Int): Int =
     if (current == Int.MaxValue)
       throw new IllegalStateException(s"Unable to grow EventCursor beyond ${Int.MaxValue}")
     else if (current > (Int.MaxValue / 2))

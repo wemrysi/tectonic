@@ -33,26 +33,26 @@ trait ParseHelper {
   import MatchersImplicits._
 
   def parseRowAs[A: Absorbable](expected: Event*)(implicit runtime: IORuntime): Matcher[A] =
-    parseAs(expected :+ Event.FinishRow: _*)
+    parseAs(expected :+ Event.FinishRow*)
 
   def parseAs[A: Absorbable](expected: Event*)(implicit runtime: IORuntime): Matcher[A] =
-    parseAsWithPlate(expected: _*)(p => p)
+    parseAsWithPlate(expected*)(p => p)
 
   def parseAs[A: Absorbable](ignoreControlCharacters: Boolean, expected: Event*)(
       implicit runtime: IORuntime): Matcher[A] =
-    parseAsWithPlate(ignoreControlCharacters, expected: _*)(p => p)
+    parseAsWithPlate(ignoreControlCharacters, expected*)(p => p)
 
   def parseRowAs[A: Absorbable](ignoreControlCharacters: Boolean, expected: Event*)(
       implicit runtime: IORuntime): Matcher[A] =
-    parseAsWithPlate(ignoreControlCharacters, expected: _*)(p => p)
+    parseAsWithPlate(ignoreControlCharacters, expected*)(p => p)
 
   def parseAsWithPlate[A: Absorbable](expected: Event*)(
       f: Plate[List[Event]] => Plate[List[Event]])(implicit runtime: IORuntime): Matcher[A] =
-    parseAsWithPlate(false, expected: _*)(f)
+    parseAsWithPlate(false, expected*)(f)
 
   def parseAsWithPlate[A: Absorbable](ignoreControlCharacters: Boolean, expected: Event*)(
       f: Plate[List[Event]] => Plate[List[Event]])(implicit runtime: IORuntime): Matcher[A] = {
-    input: A =>
+    (input: A) =>
       val resultsF = for {
         parser <- Parser(
           ReifiedTerminalPlate[IO]().map(f),
@@ -96,7 +96,7 @@ trait ParseHelper {
   def failToParseWith[A: Absorbable](
       ignoreControlCharacters: Boolean,
       expected: ParseException
-  )(implicit runtime: IORuntime): Matcher[A] = { input: A =>
+  )(implicit runtime: IORuntime): Matcher[A] = { (input: A) =>
     val resultsF = for {
       parser <- Parser(
         ReifiedTerminalPlate[IO](),

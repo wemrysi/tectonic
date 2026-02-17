@@ -19,7 +19,6 @@ package json
 
 import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
-import scala.annotation.nowarn
 import scala.collection.immutable.List
 
 import _root_.fs2.Chunk
@@ -38,6 +37,7 @@ import org.openjdk.jmh.annotations.State
 import org.openjdk.jmh.infra.Blackhole
 import org.typelevel.jawn.fs2._
 import tectonic.fs2.StreamParser
+import scala.annotation.unused
 
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
 @BenchmarkMode(Array(Mode.AverageTime))
@@ -46,9 +46,9 @@ class ParserBenchmarks {
   val TectonicFramework = "tectonic"
   val JawnFramework = "jawn"
 
-  private[this] val ChunkSize = 65536
+  private val ChunkSize = 65536
 
-  private[this] val ResourceDir =
+  private val ResourceDir =
     Paths.get(System.getProperty("project.resource.dir"))
 
   import FacadeTuningParams._
@@ -56,7 +56,7 @@ class ParserBenchmarks {
   // params
 
   @Param(Array("tectonic", "jawn"))
-  var framework: String = _
+  var framework: String = scala.compiletime.uninitialized
 
   @Param(
     Array(
@@ -70,14 +70,13 @@ class ParserBenchmarks {
       "qux2 (not wrapped)",
       "ugh10k (wrapped)"
     ))
-  var input: String = _
+  var input: String = scala.compiletime.uninitialized
 
   // benchmarks
 
   // includes the cost of file IO; not sure if that's a good thing?
   @Benchmark
-  @nowarn("cat=unused-params")
-  def parseThroughFs2(bh: Blackhole): Unit = {
+  def parseThroughFs2(@unused bh: Blackhole): Unit = {
     val modeStart = input.indexOf('(')
     val inputMode = input.substring(modeStart + 1, input.length - 1) == "wrapped"
     val inputFile = input.substring(0, modeStart - 1)

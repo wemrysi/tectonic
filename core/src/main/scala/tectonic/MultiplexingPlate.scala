@@ -18,7 +18,7 @@ package tectonic
 
 class MultiplexingPlate[A](main: Plate[A], side: Plate[Unit]) extends Plate[A] {
 
-  private[this] val sig = Signal
+  private val sig = Signal
 
   def arr(): Signal =
     sig.and(side.arr(), main.arr())

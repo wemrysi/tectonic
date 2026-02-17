@@ -33,7 +33,7 @@ package object csv {
 
   def parseAs(
       expected: Event*)(implicit config: Parser.Config, runtime: IORuntime): Matcher[String] = {
-    input: String =>
+    (input: String) =>
       val resultsF = for {
         parser <- Parser(ReifiedTerminalPlate[IO](), config)
         left <- parser.absorb(input)
@@ -69,7 +69,7 @@ package object csv {
 
   def failParseWithError(errorPF: PartialFunction[ParseException, Result])(
       implicit config: Parser.Config,
-      runtime: IORuntime): Matcher[String] = { input: String =>
+      runtime: IORuntime): Matcher[String] = { (input: String) =>
     val resultsF = for {
       parser <- Parser(ReifiedTerminalPlate[IO](), config)
       left <- parser.absorb(input)

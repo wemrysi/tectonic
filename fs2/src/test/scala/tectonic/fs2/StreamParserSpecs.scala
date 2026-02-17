@@ -75,8 +75,8 @@ abstract class StreamParserSpecs(val resetSize: Int) extends Specification {
 
     def targetMask[A](target: Either[Int, String])(delegate: Plate[A]): Plate[A] =
       new DelegatingPlate[A](delegate) {
-        private[this] var depth = 0
-        private[this] var index = 0
+        private var depth = 0
+        private var index = 0
 
         override def nestMap(pathComponent: CharSequence): Signal = {
           if (Right(pathComponent.toString) == target && depth == 0) {
@@ -114,7 +114,7 @@ abstract class StreamParserSpecs(val resetSize: Int) extends Specification {
 
     """parse json with \" """ in {
       val str = """{"b": " \"q "}"""
-      val chunks = str.toCharArray.map(c => Chunk.array(c.toString.getBytes))
+      val chunks = str.toCharArray.toList.map(c => Chunk.array(c.toString.getBytes))
       val stream = chunks.map(Stream.chunk(_)).fold(Stream.empty)(_ ++ _)
       val res = stream.through(plateParser(targetMask[List[Event]](Right("b"))))
       res.compile.toList.unsafeRunSync() mustEqual List(
@@ -126,7 +126,7 @@ abstract class StreamParserSpecs(val resetSize: Int) extends Specification {
 
     "repro - 198" in {
       val str = """{"a": "\"q "}"""
-      val chunks = str.toCharArray.map(c => Chunk.array(c.toString.getBytes))
+      val chunks = str.toCharArray.toList.map(c => Chunk.array(c.toString.getBytes))
       val stream = chunks.map(Stream.chunk(_)).fold(Stream.empty)(_ ++ _)
       val res = stream.through(plateParser(targetMask[List[Event]](Right("b"))))
       res.compile.toList.unsafeRunSync() mustEqual

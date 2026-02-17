@@ -43,15 +43,15 @@ class ParserBenchmarks {
   val TectonicFramework = "tectonic"
   val JacksonFramework = "jackson"
 
-  private[this] val ChunkSize = 65536
+  private val ChunkSize = 65536
 
-  private[this] val ResourceDir =
+  private val ResourceDir =
     Paths.get(System.getProperty("project.managed.resource.dir"))
 
   // params
 
   @Param(Array("tectonic" /*, "jackson"*/ ))
-  var framework: String = _
+  var framework: String = scala.compiletime.uninitialized
 
   // benchmarks
 
@@ -62,8 +62,8 @@ class ParserBenchmarks {
 
     val countingPlate = IO {
       new Plate[Int] {
-        private[this] final var count = 0
-        private[this] final val c = Signal.Continue
+        private final var count = 0
+        private final val c = Signal.Continue
 
         def nul(): Signal = c
         def fls(): Signal = c

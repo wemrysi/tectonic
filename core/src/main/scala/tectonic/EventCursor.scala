@@ -34,29 +34,29 @@ final class EventCursor private (
     intsOffset: Int,
     intsLimit: Int) {
 
-  private[this] final var tagCursor: Int = tagOffset
-  private[this] final var tagSubShiftCursor: Int = tagSubShiftOffset
-  private[this] final var strsCursor: Int = strsOffset
-  private[this] final var intsCursor: Int = intsOffset
+  private final var tagCursor: Int = tagOffset
+  private final var tagSubShiftCursor: Int = tagSubShiftOffset
+  private final var strsCursor: Int = strsOffset
+  private final var intsCursor: Int = intsOffset
 
-  private[this] final var tagCursorMark: Int = tagOffset
-  private[this] final var tagSubShiftCursorMark: Int = tagSubShiftOffset
-  private[this] final var strsCursorMark: Int = strsOffset
-  private[this] final var intsCursorMark: Int = intsOffset
+  private final var tagCursorMark: Int = tagOffset
+  private final var tagSubShiftCursorMark: Int = tagSubShiftOffset
+  private final var strsCursorMark: Int = strsOffset
+  private final var intsCursorMark: Int = intsOffset
 
-  private[this] final var tagCursorBatchStart: Int = tagOffset
-  private[this] final var tagSubShiftCursorBatchStart: Int = tagSubShiftOffset
-  private[this] final var strsCursorBatchStart: Int = strsOffset
-  private[this] final var intsCursorBatchStart: Int = intsOffset
+  private final var tagCursorBatchStart: Int = tagOffset
+  private final var tagSubShiftCursorBatchStart: Int = tagSubShiftOffset
+  private final var strsCursorBatchStart: Int = strsOffset
+  private final var intsCursorBatchStart: Int = intsOffset
 
-  private[this] final val NextRow = EventCursor.NextRowStatus.NextRow
-  private[this] final val NextBatch = EventCursor.NextRowStatus.NextBatch
-  private[this] final val NextRowAndBatch = EventCursor.NextRowStatus.NextRowAndBatch
+  private final val NextRow = EventCursor.NextRowStatus.NextRow
+  private final val NextBatch = EventCursor.NextRowStatus.NextBatch
+  private final val NextRowAndBatch = EventCursor.NextRowStatus.NextRowAndBatch
 
-  private[this] final val FinishRow = EventCursor.FinishRow
-  private[this] final val EndBatch = EventCursor.EndBatch
+  private final val FinishRow = EventCursor.FinishRow
+  private final val EndBatch = EventCursor.EndBatch
 
-  def drive(plate: Plate[_]): Unit = {
+  def drive(plate: Plate[?]): Unit = {
     if (tagLimit > 0 || tagSubShiftLimit > 0) {
       var b: EventCursor.NextRowStatus = NextRow
       while (b == NextRow) {
@@ -77,7 +77,7 @@ final class EventCursor private (
    *   - `2` ==> NextRowAndBatch
    */
   // TODO skips
-  def nextRow(plate: Plate[_]): EventCursor.NextRowStatus = {
+  def nextRow(plate: Plate[?]): EventCursor.NextRowStatus = {
     var continue = true
     var hasNext =
       this.hasNext() // we use a var rather than relying on the def so that we can *set* it to be false on end of batch
@@ -103,7 +103,7 @@ final class EventCursor private (
           // if we hit a row boundary, look ahead to see if we're also at a batch boundary
           if (this.hasNext() && currentTag() == EndBatch) {
             // if we're at the batch boundary, advance over it
-            nextTag()
+            nextTag(): Unit
             hasNext = false
           }
 
@@ -207,7 +207,7 @@ final class EventCursor private (
           // if we hit a row boundary, look ahead to see if we're also at a batch boundary
           if (this.hasNext() && currentTag() == EndBatch) {
             // if we're at the batch boundary, advance over it
-            nextTag()
+            nextTag(): Unit
             hasNext = false
           }
         case 0xc => // skipped
@@ -256,16 +256,16 @@ final class EventCursor private (
     (tagCursorDistance * (64 / 4) + (tagSubShiftDistance / 4))
   }
 
-  private[this] final def hasNext(): Boolean =
+  private final def hasNext(): Boolean =
     !(tagCursor == tagLimit && tagSubShiftCursor == tagSubShiftLimit)
 
-  private[this] final def currentTag(): Int =
+  private final def currentTag(): Int =
     ((tagBuffer(tagCursor) >>> tagSubShiftCursor) & 0xf).toInt
 
   /**
    * Returns the current tag and advances to the next one.
    */
-  private[this] final def nextTag(): Int = {
+  private final def nextTag(): Int = {
     val back = currentTag()
 
     if (tagSubShiftCursor == 60) {
@@ -278,13 +278,13 @@ final class EventCursor private (
     back
   }
 
-  private[this] final def nextStr(): CharSequence = {
+  private final def nextStr(): CharSequence = {
     val back = strsBuffer(strsCursor)
     strsCursor += 1
     back
   }
 
-  private[this] final def nextInt(): Int = {
+  private final def nextInt(): Int = {
     val back = intsBuffer(intsCursor)
     intsCursor += 1
     back

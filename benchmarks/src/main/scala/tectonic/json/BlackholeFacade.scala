@@ -53,7 +53,7 @@ final class BlackholeFacade(
   def objectContext(): FContext[Unit] = new Context(true)
   def singleContext(): FContext[Unit] = new Context(false)
 
-  private[this] final class Context(val isObj: Boolean) extends FContext[Unit] {
+  private final class Context(val isObj: Boolean) extends FContext[Unit] {
 
     def add(v: Unit, index: Int): Unit =
       consumeCPU(vectorAddCost)

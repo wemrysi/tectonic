@@ -28,7 +28,7 @@ import org.specs2.matcher.Matcher
 package object test {
 
   def replayAs(events: Event*)(implicit runtime: IORuntime): Matcher[EventCursor] = {
-    new BeEqualTo(events.toList) ^^ { ec: EventCursor =>
+    new BeEqualTo(events.toList) ^^ { (ec: EventCursor) =>
       val plate = ReifiedTerminalPlate[IO]().unsafeRunSync()
       ec.drive(plate)
       plate.finishBatch(true)

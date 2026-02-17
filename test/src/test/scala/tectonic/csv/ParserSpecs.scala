@@ -196,7 +196,7 @@ class ParserSpecs extends Specification {
       }
 
       (input + input) must parseAs(
-        generated ::: List(FinishRow) ::: generated ::: List(FinishRow): _*)
+        generated ::: List(FinishRow) ::: generated ::: List(FinishRow)*)
     }
 
     "parse a single value with a row ending in EOF" in {

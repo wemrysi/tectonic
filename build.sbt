@@ -1,6 +1,7 @@
 import scala.collection.Seq
 
 ThisBuild / scalaVersion := "2.13.18"
+ThisBuild / crossScalaVersions := Seq("2.13.18", "3.6.4")
 
 ThisBuild / githubRepository := "tectonic"
 
@@ -17,7 +18,10 @@ val Specs2Version = "4.22.0"
 
 lazy val commonSettings = Seq(
   // This project uses lots of side-effecting functions for performance reasons
-  scalacOptions += "-Wconf:cat=other-pure-statement:silent"
+  // scalacOptions += "-Wconf:cat=other-pure-statement:silent",
+  // scalacOptions += "-source:3.4-migration",
+  // scalacOptions += "-rewrite",
+  // scalacOptions -= "-Xfatal-warnings"
 )
 
 // Include to also publish a project's tests
@@ -32,7 +36,10 @@ lazy val root = project
 lazy val core = project
   .in(file("core"))
   .settings(name := "tectonic")
-  .settings(libraryDependencies += "org.typelevel" %% "cats-effect" % CatsEffectVersion)
+  .settings(
+    libraryDependencies += "org.typelevel" %% "cats-effect" % CatsEffectVersion,
+    scalacOptions -= "-Wnonunit-statement"
+  )
   .settings(commonSettings)
   .enablePlugins(AutomateHeaderPlugin)
 
@@ -40,8 +47,10 @@ lazy val fs2 = project
   .in(file("fs2"))
   .dependsOn(core, test % "test->test")
   .settings(name := "tectonic-fs2")
-  .settings(libraryDependencies += "co.fs2" %% "fs2-core" % Fs2Version)
   .settings(commonSettings)
+  .settings(
+    libraryDependencies += "co.fs2" %% "fs2-core" % Fs2Version,
+    Test / scalacOptions -= "-Wnonunit-statement")
   .enablePlugins(AutomateHeaderPlugin)
 
 lazy val harness = project
@@ -56,14 +65,15 @@ lazy val test = project
   .in(file("test"))
   .dependsOn(core)
   .settings(name := "tectonic-test")
+  .settings(commonSettings)
   .settings(
     libraryDependencies ++= Seq(
       "org.scalacheck" %% "scalacheck" % ScalacheckVersion,
       "org.specs2" %% "specs2-core" % Specs2Version,
       "org.specs2" %% "specs2-scalacheck" % Specs2Version % Test
-    )
+    ),
+    scalacOptions -= "-Wnonunit-statement"
   )
-  .settings(commonSettings)
   .enablePlugins(AutomateHeaderPlugin)
 
 lazy val benchmarks = project
@@ -79,7 +89,8 @@ lazy val benchmarks = project
     libraryDependencies ++= Seq(
       "co.fs2" %% "fs2-core" % Fs2Version,
       "co.fs2" %% "fs2-io" % Fs2Version,
-      "org.typelevel" %% "jawn-fs2" % JawnFs2Version)
+      "org.typelevel" %% "jawn-fs2" % JawnFs2Version),
+    
   )
   .settings( // magic rewiring so sbt-jmh works sanely
     Jmh / sourceDirectory := (Compile / sourceDirectory).value,

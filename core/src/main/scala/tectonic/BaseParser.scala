@@ -49,26 +49,26 @@ import cats.effect.Sync
 
 abstract class BaseParser[F[_], A](resetSize: Int) {
 
-  private[this] var data = new Array[Byte](131072)
-  private[this] var len = 0
-  private[this] var allocated = 131072
-  protected[this] final var offset = 0
+  private var data = new Array[Byte](131072)
+  private var len = 0
+  private var allocated = 131072
+  protected final var offset = 0
 
   // async positioning
-  protected[this] final var curr: Int = 0
+  protected final var curr: Int = 0
 
-  private[this] var line = 0
-  private[this] var pos = 0
+  private var line = 0
+  private var pos = 0
 
-  protected[this] final def newline(i: Int): Unit = { line += 1; pos = i + 1 }
-  protected[this] final def column(i: Int) = i - pos
+  protected final def newline(i: Int): Unit = { line += 1; pos = i + 1 }
+  protected final def column(i: Int) = i - pos
 
-  protected[this] final var done: Boolean = false
+  protected final var done: Boolean = false
 
   /**
    * More data has been received, consume as much as possible.
    */
-  protected[this] def churn(): ParseResult[A]
+  protected def churn(): ParseResult[A]
 
   final def absorb(buf: ByteBuffer)(implicit F: Sync[F]): F[ParseResult[A]] = F delay {
     done = false
@@ -96,7 +96,7 @@ abstract class BaseParser[F[_], A](resetSize: Int) {
     churn()
   }
 
-  private[this] final def resizeIfNecessary(need: Int): Unit = {
+  private final def resizeIfNecessary(need: Int): Unit = {
     // if we don't have enough free space available we'll need to grow our
     // data array. we never shrink the data array, assuming users will call
     // feed with similarly-sized buffers.
@@ -122,11 +122,11 @@ abstract class BaseParser[F[_], A](resetSize: Int) {
   /**
    * This is a specialized accessor for the case where our underlying data are bytes not chars.
    */
-  protected[this] final def byte(i: Int): Byte =
+  protected final def byte(i: Int): Byte =
     if (i >= len) throw AsyncException else data(i)
 
   // we need to signal if we got out-of-bounds
-  protected[this] final def at(i: Int): Char =
+  protected final def at(i: Int): Char =
     if (i >= len) throw AsyncException else data(i).toChar
 
   /**
@@ -135,18 +135,18 @@ abstract class BaseParser[F[_], A](resetSize: Int) {
    * Since the underlying data are UTF-8 encoded, i and k must occur on unicode boundaries.
    * Also, the resulting String is not guaranteed to have length (k - i).
    */
-  protected[this] final def at(i: Int, k: Int): CharSequence = {
+  protected final def at(i: Int, k: Int): CharSequence = {
     if (k > len) throw AsyncException
     new String(data, i, k - i, BaseParser.Utf8)
   }
 
   // the basic idea is that we don't signal EOF until done is true, which means
   // the client explicitly send us an EOF.
-  protected[this] final def atEof(i: Int): Boolean =
+  protected final def atEof(i: Int): Boolean =
     if (done) i >= len else false
 
   // every 1M we shift our array back to the beginning.
-  protected[this] final def reset(i: Int): Int = {
+  protected final def reset(i: Int): Int = {
     if (i >= resetSize) {
       val diff = i
       curr -= diff
@@ -163,7 +163,7 @@ abstract class BaseParser[F[_], A](resetSize: Int) {
   /**
    * Used to generate error messages with character info and offsets.
    */
-  protected[this] final def die(i: Int, msg: String): Nothing = {
+  protected final def die(i: Int, msg: String): Nothing = {
     val y = line + 1
     val x = column(i) + 1
     val s = "%s got %s (line %d, column %d)".format(msg, at(i), y, x)
@@ -176,7 +176,7 @@ abstract class BaseParser[F[_], A](resetSize: Int) {
    * This should only be used in situations where a possible bug in the parser was detected. For
    * errors in user-provided JSON, use die().
    */
-  protected[this] final def error(msg: String) =
+  protected final def error(msg: String) =
     sys.error(msg)
 }
 

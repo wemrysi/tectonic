@@ -19,7 +19,6 @@ package json
 
 import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
-import scala.annotation.nowarn
 import scala.collection.immutable.List
 
 import _root_.fs2.Chunk
@@ -38,26 +37,26 @@ import org.openjdk.jmh.annotations.Scope
 import org.openjdk.jmh.annotations.State
 import org.openjdk.jmh.infra.Blackhole
 import tectonic.fs2.StreamParser
+import scala.annotation.unused
 
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
 @BenchmarkMode(Array(Mode.AverageTime))
 @State(Scope.Benchmark)
 class SkipBenchmarks {
 
-  private[this] val ChunkSize = 65536
+  private val ChunkSize = 65536
 
-  private[this] val ResourceDir =
+  private val ResourceDir =
     Paths.get(System.getProperty("project.resource.dir"))
 
   import FacadeTuningParams._
 
   @Param(Array("true", "false"))
-  var enableSkips: Boolean = _
+  var enableSkips: Boolean = scala.compiletime.uninitialized
 
   // includes the cost of file IO; not sure if that's a good thing?
   @Benchmark
-  @nowarn("cat=unused-params")
-  def projectBarKeyFromUgh10k(bh: Blackhole): Unit = {
+  def projectBarKeyFromUgh10k(@unused bh: Blackhole): Unit = {
     val plateF = for {
       terminal <- BlackholePlate[IO](
         Tectonic.VectorCost,
@@ -87,10 +86,10 @@ private[json] final class ProjectionPlate[A] private (
     enableSkips: Boolean)
     extends DelegatingPlate(delegate) {
 
-  private[this] final var under: Int = 0
+  private final var under: Int = 0
 
-  private[this] val Continue = Signal.Continue
-  private[this] val SkipColumn = if (enableSkips) Signal.SkipColumn else Signal.Continue
+  private val Continue = Signal.Continue
+  private val SkipColumn = if (enableSkips) Signal.SkipColumn else Signal.Continue
 
   override def nestMap(pathComponent: CharSequence): Signal = {
     if (under <= 0 && pathComponent.toString == field) {

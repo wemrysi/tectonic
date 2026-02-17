@@ -40,34 +40,34 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
    * represent that directly in the bits.
    */
 
-  @inline private[this] final val BASE_MASK = 1
-  @inline private[this] final val HEADER_MASK = 1 << 1
-  @inline private[this] final val INFER_MASK = 1 << 2
+  @inline private final val BASE_MASK = 1
+  @inline private final val HEADER_MASK = 1 << 1
+  @inline private final val INFER_MASK = 1 << 2
 
-  @inline private[this] final val RECORD = 0 // awaiting a record
-  @inline private[this] final val END = 1 // awaiting a delimiter
+  @inline private final val RECORD = 0 // awaiting a record
+  @inline private final val END = 1 // awaiting a delimiter
 
-  @nowarn @inline private[this] final val ROW = 0 // parsing a row
-  @inline private[this] final val HEADER = 1 << 1 // parsing a header
+  // @inline private final val ROW = 0 // parsing a row
+  @inline private final val HEADER = 1 << 1 // parsing a header
 
-  @nowarn @inline private[this] final val NOT_INFERRING = 0 // not inferring headers
-  @inline private[this] final val INFERRING = 1 << 2 // inferring headers
+  // @inline private final val NOT_INFERRING = 0 // not inferring headers
+  @inline private final val INFERRING = 1 << 2 // inferring headers
 
-  private[this] final var state = if (config.header) HEADER else INFERRING
+  private final var state = if (config.header) HEADER else INFERRING
 
-  private[this] final var column = 0 // current column, regardless of state
-  private[this] final var header: Array[CharSequence] =
+  private final var column = 0 // current column, regardless of state
+  private final var header: Array[CharSequence] =
     new Array[CharSequence](32) // hopefully optimize for 32 columns
-  private[this] final var headerMax = -1
+  private final var headerMax = -1
 
-  private[this] final val record: Int = config.record & 0xff
-  private[this] final val row1: Int = config.row1 & 0xff
-  private[this] final val row2: Int = config.row2 & 0xff
-  private[this] final val openQuote: Int = config.openQuote & 0xff
-  private[this] final val closeQuote: Int = config.closeQuote & 0xff
-  private[this] final val escape: Int = config.escape & 0xff
+  private final val record: Int = config.record & 0xff
+  private final val row1: Int = config.row1 & 0xff
+  private final val row2: Int = config.row2 & 0xff
+  private final val openQuote: Int = config.openQuote & 0xff
+  private final val closeQuote: Int = config.closeQuote & 0xff
+  private final val escape: Int = config.escape & 0xff
 
-  protected[this] final def churn(): ParseResult[A] = {
+  protected final def churn(): ParseResult[A] = {
     try {
       offset = reset(offset)
       parse(state, curr, column)
@@ -117,7 +117,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
     }
   }
 
-  private[this] final def parseRecordUnquoted(i: Int): CharSequence = {
+  private final def parseRecordUnquoted(i: Int): CharSequence = {
     if (done) {
       return parseRecordUnquotedDone(i)
     }
@@ -140,7 +140,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
     error("impossible")
   }
 
-  private[this] final def parseRecordUnquotedDone(i: Int): CharSequence = {
+  private final def parseRecordUnquotedDone(i: Int): CharSequence = {
     val data = unsafeData()
     val len = unsafeLen()
     var j = i
@@ -162,7 +162,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
     at(i, j)
   }
 
-  private[this] final def parseRecordQuoted(i: Int): CharSequence = {
+  private final def parseRecordQuoted(i: Int): CharSequence = {
     if (done) {
       return parseRecordQuotedDone(i)
     }
@@ -206,7 +206,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
     error("impossible")
   }
 
-  private[this] final def parseRecordQuotedDone(i: Int): CharSequence = {
+  private final def parseRecordQuotedDone(i: Int): CharSequence = {
     val data = unsafeData()
     val len = unsafeLen()
     val sb = new CharBuilder
@@ -260,7 +260,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
   }
 
   @tailrec
-  private[this] final def parse(state: Int, j: Int, column: Int): Nothing = {
+  private final def parse(state: Int, j: Int, column: Int): Nothing = {
     val i = reset(j)
 
     this.state = state
@@ -441,7 +441,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
     }
   }
 
-  private[this] final def checkHeader(column: Int): Unit = {
+  private final def checkHeader(column: Int): Unit = {
     if (column >= header.length) {
       val old = header
       header = new Array[CharSequence](old.length * 2)
@@ -451,15 +451,15 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
 
   // generates things like A, B, C, ..., Z, AA, AB, etc...
   // literally converts column into big-endian base-26
-  private[this] final def asHeader(column: Int): String = {
+  private final def asHeader(column: Int): String = {
     val back = new Array[Char](column / 26 + 1) // deal with ceiling
     var i = 0
     var cur = column
-    do {
+    while ({ {
       back((back.length - 1) - i) = ((cur % 26) + 'A').toChar
       i += 1
       cur /= 26
-    } while (cur > 0)
+    } ; cur > 0}) ()
 
     if (back.length > 1) {
       back(0) =
@@ -470,7 +470,7 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
   }
 
   @inline
-  private[this] final def atEndOfRow(column: Int): Boolean =
+  private final def atEndOfRow(column: Int): Boolean =
     column == headerMax
 }
 

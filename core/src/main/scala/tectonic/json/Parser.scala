@@ -85,16 +85,16 @@ final class Parser[F[_], A] private (
     plate: Plate[A],
     resetSize: Int,
     ignoreControlCharacters: Boolean,
-    private[this] var state: Int,
-    private[this] var ring: Long,
-    private[this] var roffset: Int,
-    private[this] var fallback: BList,
-    private[this] var streamMode: Int)
+    private var state: Int,
+    private var ring: Long,
+    private var roffset: Int,
+    private var fallback: BList,
+    private var streamMode: Int)
     extends BaseParser[F, A](resetSize) {
 
   // flag indicating that a premature batch termination has been requested
   // this flag is checked (and reset) in the `checkpoint` function
-  private[this] var abbreviate: Boolean = false
+  private var abbreviate: Boolean = false
 
   /**
    * Explanation of the new synthetic states. The parser machinery uses positive integers for
@@ -116,26 +116,26 @@ final class Parser[F[_], A] private (
    * ASYNC_PREVAL: We are in an array and we just saw a comma. We expect to see whitespace or a
    * JSON value.
    */
-  @inline private[this] final val ASYNC_PRESTART = -5
-  @inline private[this] final val ASYNC_START = -4
-  @inline private[this] final val ASYNC_END = -3
-  @inline private[this] final val ASYNC_POSTVAL = -2
-  @inline private[this] final val ASYNC_PREVAL = -1
+  @inline private final val ASYNC_PRESTART = -5
+  @inline private final val ASYNC_START = -4
+  @inline private final val ASYNC_END = -3
+  @inline private final val ASYNC_POSTVAL = -2
+  @inline private final val ASYNC_PREVAL = -1
 
   /**
    * Valid parser states.
    */
-  @inline private[this] final val ARRBEG = 6
-  @inline private[this] final val OBJBEG = 7
-  @inline private[this] final val DATA = 1
-  @inline private[this] final val KEY = 2
-  @inline private[this] final val SEP = 3
-  @inline private[this] final val ARREND = 4
-  @inline private[this] final val OBJEND = 5
+  @inline private final val ARRBEG = 6
+  @inline private final val OBJBEG = 7
+  @inline private final val DATA = 1
+  @inline private final val KEY = 2
+  @inline private final val SEP = 3
+  @inline private final val ARREND = 4
+  @inline private final val OBJEND = 5
 
-  @inline private[this] final val SKIP_MAIN = 8
-  @inline private[this] final val SKIP_STRING = 9
-  @inline private[this] final val SKIP_STRING_ESCAPE = 10
+  @inline private final val SKIP_MAIN = 8
+  @inline private final val SKIP_STRING = 9
+  @inline private final val SKIP_STRING_ESCAPE = 10
 
   /*
    * This is slightly tricky. We're using the otherwise-unused
@@ -145,24 +145,24 @@ final class Parser[F[_], A] private (
    * levels is enough nesting for anyone.
    */
 
-  @inline private[this] final val SKIP_DEPTH_SHIFT = 4
+  @inline private final val SKIP_DEPTH_SHIFT = 4
 
   // remove the sign and lowest four bits
-  @inline private[this] final val SKIP_DEPTH_MASK =
+  @inline private final val SKIP_DEPTH_MASK =
     ~(Int.MinValue | (1 << SKIP_DEPTH_SHIFT) - 1)
 
-  @inline private[this] final val SKIP_DEPTH_LIMIT = (2 << (31 - 4)) - 1
+  @inline private final val SKIP_DEPTH_LIMIT = (2 << (31 - 4)) - 1
 
   // private[this] final val Continue = Signal.Continue
-  private[this] final val SkipColumn = Signal.SkipColumn
+  private final val SkipColumn = Signal.SkipColumn
   // private[this] final val SkipRow = Signal.SkipRow
   // private[this] final val Terminate = Signal.Terminate
-  private[this] final val BreakBatch = Signal.BreakBatch
+  private final val BreakBatch = Signal.BreakBatch
 
   // Shared builder used to construct strings that require unescaping
-  private[this] val cbuilder: CharBuilder = new CharBuilder
+  private val cbuilder: CharBuilder = new CharBuilder
 
-  private[this] val HexChars: Array[Int] = {
+  private val HexChars: Array[Int] = {
     val arr = new Array[Int](128)
     var i = 0
     while (i < 10) { arr(i + '0') = i; i += 1 }
@@ -174,7 +174,7 @@ final class Parser[F[_], A] private (
   // private def debugData(s: String) =
   //   println(s"$s pos $pos state $state curr $curr offset $offset data ${data.toList.take(len).map(_.toChar)}")
 
-  protected[this] def churn(): ParseResult[A] = {
+  protected def churn(): ParseResult[A] = {
 
     // we rely on exceptions to tell us when we run out of data
     try {
@@ -299,7 +299,7 @@ final class Parser[F[_], A] private (
    * This method is called during every loop of rparse, and the arguments are the exact
    * arguments we can pass to rparse to continue where we left off.
    */
-  protected[this] def checkpoint(
+  protected def checkpoint(
       state: Int,
       i: Int,
       ring: Long,
@@ -317,7 +317,7 @@ final class Parser[F[_], A] private (
     }
   }
 
-  private[this] def checkForAbbrev(sig: Signal): Signal = {
+  private def checkForAbbrev(sig: Signal): Signal = {
     if (sig == BreakBatch) {
       abbreviate = true
     }
@@ -332,7 +332,7 @@ final class Parser[F[_], A] private (
    * Facades can choose to be lazy and just store the string. This ends up being way faster and
    * has the nice side-effect that we know exactly how the user represented the number.
    */
-  protected[this] def parseNum(i: Int): Int = {
+  protected def parseNum(i: Int): Int = {
     var j = i
     var c = at(j)
     var decIndex = -1
@@ -394,7 +394,7 @@ final class Parser[F[_], A] private (
    *
    * This method has all the same caveats as the previous method.
    */
-  protected[this] def parseNumSlow(i: Int): Int = {
+  protected def parseNumSlow(i: Int): Int = {
     var j = i
     var c = at(j)
     var decIndex = -1
@@ -477,7 +477,7 @@ final class Parser[F[_], A] private (
    * NOTE: This is only capable of generating characters from the basic plane. This is why it
    * can only return Char instead of Int.
    */
-  protected[this] def descape(s: CharSequence): Char = {
+  protected def descape(s: CharSequence): Char = {
     val hc = HexChars
     var i = 0
     var x = 0
@@ -495,7 +495,7 @@ final class Parser[F[_], A] private (
    * This method expects the data to be in UTF-8 and accesses it as bytes. Thus we can just
    * ignore any bytes with the highest bit set.
    */
-  protected[this] def parseStringSimple(i: Int): Int = {
+  protected def parseStringSimple(i: Int): Int = {
     var j = i
     var c: Int = byte(j) & 0xff
     while (c != 34) {
@@ -515,7 +515,7 @@ final class Parser[F[_], A] private (
    * Parse the JSON string starting at 'i' and save it into the plate. If key is true, save the
    * string with 'nestMap', otherwise use 'str'.
    */
-  protected[this] def parseString(i: Int, key: Boolean): Boolean = {
+  protected def parseString(i: Int, key: Boolean): Boolean = {
     val k = parseStringSimple(i + 1)
     if (k != -1) {
       val cs = at(i + 1, k - 1)
@@ -587,7 +587,7 @@ final class Parser[F[_], A] private (
    *
    * Note that this method assumes that the first character has already been checked.
    */
-  protected[this] def parseTrue(i: Int): Unit =
+  protected def parseTrue(i: Int): Unit =
     if (at(i + 1) == 'r' && at(i + 2) == 'u' && at(i + 3) == 'e') {
       val _ = checkForAbbrev(plate.tru())
       ()
@@ -600,7 +600,7 @@ final class Parser[F[_], A] private (
    *
    * Note that this method assumes that the first character has already been checked.
    */
-  protected[this] def parseFalse(i: Int): Unit =
+  protected def parseFalse(i: Int): Unit =
     if (at(i + 1) == 'a' && at(i + 2) == 'l' && at(i + 3) == 's' && at(i + 4) == 'e') {
       val _ = checkForAbbrev(plate.fls())
       ()
@@ -613,7 +613,7 @@ final class Parser[F[_], A] private (
    *
    * Note that this method assumes that the first character has already been checked.
    */
-  protected[this] def parseNull(i: Int): Unit =
+  protected def parseNull(i: Int): Unit =
     if (at(i + 1) == 'u' && at(i + 2) == 'l' && at(i + 3) == 'l') {
       val _ = checkForAbbrev(plate.nul())
       ()
@@ -624,7 +624,7 @@ final class Parser[F[_], A] private (
   /**
    * Parse and return the next JSON value and the position beyond it.
    */
-  protected[this] def parse(i: Int): Int = try {
+  protected def parse(i: Int): Int = try {
     (at(i): @switch) match {
       // ignore whitespace
       case ' ' => parse(i + 1)
@@ -685,7 +685,7 @@ final class Parser[F[_], A] private (
    * something else. Also, it may be possible to reorder some cases for speed improvements.
    */
   @tailrec
-  protected[this] def rparse(
+  protected def rparse(
       state: Int,
       j: Int,
       ring: Long,
@@ -864,7 +864,7 @@ final class Parser[F[_], A] private (
   }
 
   @tailrec
-  private[this] final def rskip(state: Int, j: Int): Int = {
+  private final def rskip(state: Int, j: Int): Int = {
     // we might miss parse errors within a skip block (e.g. closing an object with ']'). this is by design
     val i = reset(j)
 
@@ -907,7 +907,11 @@ final class Parser[F[_], A] private (
               rskip(skipDepthBits | SKIP_MAIN, i + 1)
             }
 
-          case ',' if skipDepth == 0 => i
+          case ',' =>
+            if (skipDepth == 0)
+              i
+            else
+              rskip(state, i + 1)
 
           case _ => rskip(state, i + 1)
         }
@@ -932,7 +936,7 @@ final class Parser[F[_], A] private (
    * enclosure is indicated by offset < 0
    */
   @inline
-  private[this] final def enclosure(ring: Long, offset: Int, fallback: BList): Boolean = {
+  private final def enclosure(ring: Long, offset: Int, fallback: BList): Boolean = {
     if (fallback == null)
       (ring & (1L << offset)) != 0
     else
@@ -940,29 +944,29 @@ final class Parser[F[_], A] private (
   }
 
   @inline
-  private[this] final def checkPushEnclosure(offset: Int): Boolean =
+  private final def checkPushEnclosure(offset: Int): Boolean =
     offset < 63
 
   @inline
-  private[this] final def pushEnclosureRing(ring: Long, offset: Int, enc: Boolean): Long =
+  private final def pushEnclosureRing(ring: Long, offset: Int, enc: Boolean): Long =
     if (enc)
       ring | (1L << (offset + 1))
     else
       ring & ~(1L << (offset + 1))
 
   @inline
-  private[this] final def pushEnclosureFallback(fallback: BList, enc: Boolean): BList =
+  private final def pushEnclosureFallback(fallback: BList, enc: Boolean): BList =
     if (fallback == null)
       BList.Last(enc)
     else
       enc :: fallback
 
   @inline
-  private[this] final def checkPopEnclosure(fallback: BList): Boolean =
+  private final def checkPopEnclosure(fallback: BList): Boolean =
     fallback == null
 
   @inline
-  private[this] final def popEnclosureFallback(fallback: BList): BList = {
+  private final def popEnclosureFallback(fallback: BList): BList = {
     if (fallback.isInstanceOf[BList.Last])
       null
     else
