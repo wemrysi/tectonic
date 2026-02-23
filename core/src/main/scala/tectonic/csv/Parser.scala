@@ -17,6 +17,7 @@
 package tectonic
 package csv
 
+import scala.annotation.nowarn
 import scala.annotation.switch
 import scala.annotation.tailrec
 
@@ -46,10 +47,10 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
   @inline private[this] final val RECORD = 0 // awaiting a record
   @inline private[this] final val END = 1 // awaiting a delimiter
 
-  @inline private[this] final val ROW = 0 // parsing a row
+  @nowarn @inline private[this] final val ROW = 0 // parsing a row
   @inline private[this] final val HEADER = 1 << 1 // parsing a header
 
-  @inline private[this] final val NOT_INFERRING = 0 // not inferring headers
+  @nowarn @inline private[this] final val NOT_INFERRING = 0 // not inferring headers
   @inline private[this] final val INFERRING = 1 << 2 // inferring headers
 
   private[this] final var state = if (config.header) HEADER else INFERRING
