@@ -278,10 +278,10 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
         val in = s"$pre{\"hello\": 1}$post"
 
         in must parseRowAs(
-          (Vector
+          Vector
             .fill(1000)(NestArr)
             .appended(NestMap("hello"))
-            .appended(Num("1", -1, -1)) ++ Vector.fill(1001)(Unnest))*
+            .appended(Num("1", -1, -1)) ++ Vector.fill(1001)(Unnest): _*
         )
       }
 
@@ -289,15 +289,15 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
         val pre = "[{\"foo\":".repeat(500)
         val post = "}]".repeat(500)
         val in = s"$pre{\"hello\": 1}$post"
-        val a: Vector[Event] =  Vector
-            .fill[Vector[Event]](500)(Vector[Event](NestArr, NestMap("foo")))
-            .flatten[Event]
-            .appended[Event](NestMap("hello"))
-            .appended[Event](Num("1", -1, -1))
 
-        val res: Vector[Event] = a.++[Event](Vector.fill(1001)(Unnest))
+        val res: Vector[Event] = Vector
+          .fill[Vector[Event]](500)(Vector[Event](NestArr, NestMap("foo")))
+          .flatten[Event]
+          .appended[Event](NestMap("hello"))
+          .appended[Event](Num("1", -1, -1))
+          .++[Event](Vector.fill(1001)(Unnest))
 
-        in must parseRowAs(res*)
+        in must parseRowAs(res: _*)
       }
     }
 
@@ -317,7 +317,7 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
             List(Num("1", -1, -1)) ++
             (0 until 63).map(_ => Unnest)
 
-        input must parseRowAs(output*)
+        input must parseRowAs(output: _*)
       }
 
       "64" >> {
@@ -331,7 +331,7 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
             List(Num("1", -1, -1)) ++
             (0 until 64).map(_ => Unnest)
 
-        input must parseRowAs(output*)
+        input must parseRowAs(output: _*)
       }
 
       "65" >> {
@@ -345,7 +345,7 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
             List(Num("1", -1, -1)) ++
             (0 until 65).map(_ => Unnest)
 
-        input must parseRowAs(output*)
+        input must parseRowAs(output: _*)
       }
 
       "100" >> {
@@ -359,7 +359,7 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
             List(Num("1", -1, -1)) ++
             (0 until 100).map(_ => Unnest)
 
-        input must parseRowAs(output*)
+        input must parseRowAs(output: _*)
       }
     }
   }
@@ -407,13 +407,13 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
     "skip .a and .c in { a: ..., b: ..., c: ... }" in {
       val input = """{ "a": 42, "b": "hi", "c": true }"""
       val expected = List(Skipped(4), NestMap("b"), Str("hi"), Unnest, Skipped(7), FinishRow)
-      input must parseAsWithPlate(expected*)(targetMask[List[Event]](Right("b")))
+      input must parseAsWithPlate(expected: _*)(targetMask[List[Event]](Right("b")))
     }
 
     "skip .a and .b in { a: { no: ..., thanks: ... }, b: ..., c: ... }" in {
       val input = """{ "a": { "no": 42, "thanks": null }, "b": "hi", "c": true }"""
       val expected = List(Skipped(30), Skipped(6), NestMap("c"), Tru, Unnest, FinishRow)
-      input must parseAsWithPlate(expected*)(targetMask[List[Event]](Right("c")))
+      input must parseAsWithPlate(expected: _*)(targetMask[List[Event]](Right("c")))
     }
 
     // fails when resetSize is very small - see https://github.com/precog/tectonic/issues/200
@@ -422,20 +422,20 @@ abstract class ParserSpecs(val resetSize: Int) extends Specification with ParseH
         val input = """[42, "hi", true, null]"""
         val expected =
           List(Skipped(2), NestArr, Str("hi"), Unnest, Skipped(5), Skipped(5), FinishRow)
-        input must parseAsWithPlate(expected*)(targetMask[List[Event]](Left(1)))
+        input must parseAsWithPlate(expected: _*)(targetMask[List[Event]](Left(1)))
       }: Unit
     }
 
     "handle nested structure in skips" in {
       val input = """{ "a": { "c": [1, 2, 3], "d": { "e": null } }, "b": "hi" }"""
       val expected = List(Skipped(40), NestMap("b"), Str("hi"), Unnest, FinishRow)
-      input must parseAsWithPlate(expected*)(targetMask[List[Event]](Right("b")))
+      input must parseAsWithPlate(expected: _*)(targetMask[List[Event]](Right("b")))
     }
 
     "correctly ignore structure in skipped strings" in {
       val input = """{ "a": "foo}", "b": "hi" }"""
       val expected = List(Skipped(8), NestMap("b"), Str("hi"), Unnest, FinishRow)
-      input must parseAsWithPlate(expected*)(targetMask[List[Event]](Right("b")))
+      input must parseAsWithPlate(expected: _*)(targetMask[List[Event]](Right("b")))
     }
 
     "suspend appropriately within skips" in {

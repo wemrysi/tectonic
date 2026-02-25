@@ -685,12 +685,7 @@ final class Parser[F[_], A] private (
    * something else. Also, it may be possible to reorder some cases for speed improvements.
    */
   @tailrec
-  protected def rparse(
-      state: Int,
-      j: Int,
-      ring: Long,
-      offset: Int,
-      fallback: BList): Int = {
+  protected def rparse(state: Int, j: Int, ring: Long, offset: Int, fallback: BList): Int = {
     val i = reset(j)
     checkpoint(state, i, ring, offset, fallback)
 

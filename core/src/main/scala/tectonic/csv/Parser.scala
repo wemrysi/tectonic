@@ -17,7 +17,6 @@
 package tectonic
 package csv
 
-import scala.annotation.nowarn
 import scala.annotation.switch
 import scala.annotation.tailrec
 
@@ -455,11 +454,13 @@ final class Parser[F[_], A](plate: Plate[A], config: Parser.Config, resetSize: I
     val back = new Array[Char](column / 26 + 1) // deal with ceiling
     var i = 0
     var cur = column
-    while ({ {
-      back((back.length - 1) - i) = ((cur % 26) + 'A').toChar
-      i += 1
-      cur /= 26
-    } ; cur > 0}) ()
+    while ({
+      {
+        back((back.length - 1) - i) = ((cur % 26) + 'A').toChar
+        i += 1
+        cur /= 26
+      }; cur > 0
+    }) ()
 
     if (back.length > 1) {
       back(0) =

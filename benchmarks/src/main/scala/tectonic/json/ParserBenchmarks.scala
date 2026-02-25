@@ -19,6 +19,7 @@ package json
 
 import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
+import scala.annotation.unused
 import scala.collection.immutable.List
 
 import _root_.fs2.Chunk
@@ -37,7 +38,6 @@ import org.openjdk.jmh.annotations.State
 import org.openjdk.jmh.infra.Blackhole
 import org.typelevel.jawn.fs2._
 import tectonic.fs2.StreamParser
-import scala.annotation.unused
 
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
 @BenchmarkMode(Array(Mode.AverageTime))
